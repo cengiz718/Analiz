@@ -61,11 +61,11 @@ jobs:
           fi
 
       - name: Run unit tests
-        run: ./gradlew :app:testDebugUnitTest --tests com.example.ReportExporterTest --tests com.example.OmrEngineTest
+        run: gradle :app:testDebugUnitTest --tests com.example.ReportExporterTest --tests com.example.OmrEngineTest
 
       - name: Build Debug APK
         run: |
-          ./gradlew assembleDebug \
+          gradle assembleDebug \
             -PversionCode=${{ steps.version.outputs.version_code }} \
             -PversionName=${{ steps.version.outputs.version_name }}
 
@@ -75,13 +75,13 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           if [ -f my-upload-key.jks ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
-            ./gradlew assembleRelease \
+            gradle assembleRelease \
               -PversionCode=${{ steps.version.outputs.version_code }} \
               -PversionName=${{ steps.version.outputs.version_name }}
           else
-            ./gradlew assembleRelease \
+            gradle assembleRelease \
               -PversionCode=${{ steps.version.outputs.version_code }} \
-              -PversionName=${{ steps.version.outputs.version_name }} || true
+              -PversionName=${{ steps.version.outputs.version_name }}
           fi
 
       - name: Rename APK artifacts
@@ -91,7 +91,7 @@ jobs:
           if [ -n "$DEBUG_APK" ]; then
             cp "$DEBUG_APK" "release-apks/TestPlus-v${{ steps.version.outputs.version_name }}-debug.apk"
           fi
-          RELEASE_APK=$(find app/build/outputs/apk/release -name "*.apk" 2>/dev/null | head -n 1 || true)
+          RELEASE_APK=$(find app/build/outputs/apk/release -name "*.apk" 2>/dev/null | head -n 1)
           if [ -n "$RELEASE_APK" ]; then
             cp "$RELEASE_APK" "release-apks/TestPlus-v${{ steps.version.outputs.version_name }}-release.apk"
           fi
