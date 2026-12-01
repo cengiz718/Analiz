@@ -50,10 +50,13 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Decode debug & optional release keystores
+      - name: Prepare debug & optional release keystores
         run: |
           if [ -f debug.keystore.base64 ] && [ ! -f debug.keystore ]; then
             base64 -d debug.keystore.base64 > debug.keystore
+          fi
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
           if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
             echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > my-upload-key.jks
@@ -79,9 +82,7 @@ jobs:
               -PversionCode=${{ steps.version.outputs.version_code }} \
               -PversionName=${{ steps.version.outputs.version_name }}
           else
-            gradle assembleRelease \
-              -PversionCode=${{ steps.version.outputs.version_code }} \
-              -PversionName=${{ steps.version.outputs.version_name }}
+            echo "Release signing key not configured; skipping release APK."
           fi
 
       - name: Rename APK artifacts
